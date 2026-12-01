@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useState, useEffect,useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Autoplay } from "swiper/modules";
 import "swiper/css";
@@ -58,6 +58,17 @@ function Home(props) {
           (id) => String(id) === String(course.categories_id)
         )
       );
+
+
+
+      const sliderRef = useRef(null);
+
+const slideCourses = (direction) => {
+  sliderRef.current?.scrollBy({
+    left: direction * 300,
+    behavior: "smooth",
+  });
+};
 
   return (
     <main>
@@ -560,65 +571,118 @@ Popular course START */}
           </ul>
 
           {/* Filtered Course Cards */}
-          <div className="row g-4">
-            {filteredCourses.length > 0 ? (
-              filteredCourses.map((course) => {
-                const imgUrl =
-                  course.course_img?.[0]?.url ||
-                  "assets/images/courses/4by3/14.jpg";
-                const category = categories.find(
-                  (cat) => String(cat._id) === String(course.categories_id)
-                );
+         
+{/* Filtered Course Cards Slider */}
+<div className="position-relative">
+  {filteredCourses.length > 0 && (
+    <div className="d-flex justify-content-end gap-2 mb-3">
+      <button
+        type="button"
+        className="btn btn-outline-primary rounded-circle"
+        onClick={() => slideCourses(-1)}
+        aria-label="Previous courses"
+      >
+        <i className="fas fa-chevron-left" />
+      </button>
 
-                return (
-                  <div className="col-sm-6 col-lg-4 col-xl-3" key={course._id}>
-                    <div
-                      className="card h-100 action-trigger-hover border cursor-pointer"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => navigate(`/course-details/${course._id}`)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          navigate(`/course-details/${course._id}`);
-                        }
-                      }}
-                    >
-                      <img
-                        src={imgUrl}
-                        className="card-img-top"
-                        alt={course.name || "Course image"}
-                        style={{ height: "200px", objectFit: "cover" }}
-                      />
-                      <div className="card-body">
-                        <div className="d-flex justify-content-between align-items-center mb-3">
-                          <span className="badge bg-primary bg-opacity-10 text-primary">
-                            {category?.name || "General"}
-                          </span>
-                          <span className="badge bg-dark text-white">
-                            {course.fees === 0 || !course.fees
-                              ? "Free"
-                              : `₹${course.fees}`}
-                          </span>
-                        </div>
-                        <h5 className="card-title mb-0">
-                          {course.name || "Untitled Course"}
-                        </h5>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="col-12 text-center py-4">
-                <p className="mb-0">
-                  {activeCategory === "All"
-                    ? "No courses available yet."
-                    : "No courses found in this category."}
-                </p>
+      <button
+        type="button"
+        className="btn btn-outline-primary rounded-circle"
+        onClick={() => slideCourses(1)}
+        aria-label="Next courses"
+      >
+        <i className="fas fa-chevron-right" />
+      </button>
+    </div>
+  )}
+
+  <div
+    ref={sliderRef}
+    className="d-flex gap-4 pb-3"
+    style={{
+      overflowX: "auto",
+      scrollSnapType: "x mandatory",
+      scrollbarWidth: "none",
+    }}
+  >
+    {filteredCourses.length > 0 ? (
+      filteredCourses.map((course) => {
+        const imgUrl =
+          course.course_img?.[0]?.url ||
+          "assets/images/courses/4by3/14.jpg";
+
+        const category = categories.find(
+          (cat) =>
+            String(cat._id) ===
+            String(course.categories_id?._id || course.categories_id)
+        );
+
+        return (
+          <div
+            key={course._id}
+            style={{
+              flex: "0 0 280px",
+              maxWidth: "280px",
+              scrollSnapAlign: "start",
+            }}
+          >
+            <div
+              className="card h-100 action-trigger-hover border cursor-pointer"
+              role="button"
+              tabIndex={0}
+              onClick={() =>
+                navigate(`/course-details/${course._id}`)
+              }
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  navigate(`/course-details/${course._id}`);
+                }
+              }}
+            >
+              <img
+                src={imgUrl}
+                className="card-img-top"
+                alt={course.name || "Course image"}
+                style={{
+                  height: "200px",
+                  objectFit: "cover",
+                }}
+              />
+
+              <div className="card-body">
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <span className="badge bg-primary bg-opacity-10 text-primary">
+                    {category?.name || "General"}
+                  </span>
+
+                  <span className="badge bg-dark text-white">
+                    {course.fees === 0 || !course.fees
+                      ? "Free"
+                      : `₹${course.fees}`}
+                  </span>
+                </div>
+
+                <h5 className="card-title mb-0">
+                  {course.name || "Untitled Course"}
+                </h5>
               </div>
-            )}
+            </div>
           </div>
+        );
+      })
+    ) : (
+      <div className="text-center py-4 w-100">
+        <p className="mb-0">
+          {activeCategory === "All"
+            ? "No courses available yet."
+            : "No courses found in this category."}
+        </p>
+      </div>
+    )}
+  </div>
+</div>
+
         </div>
       </section>
       {/* =======================

@@ -1,55 +1,61 @@
-
 import React, { useEffect, useState } from "react";
 import { useGetallcourseQuery } from "../../redux/Api/Course.api";
 import useSerch from "../../Hook/useSerch";
-import Carousel from "react-material-ui-carousel";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   useAddWhistlistMutation,
-  useDeleteWhistlistMutation,
   useGetWhistlistQuery,
   useUpdateWhistlistMutation,
 } from "../../redux/Api/wishlist.api";
 import { useSelector } from "react-redux";
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import { useGetcontentQuery } from "../../redux/Api/content.api";
 
-function Course(props) {
+function Course() {
   const auth = useSelector((state) => state.auth);
-  console.log("checklogin", auth?.user?.data);
 
   const categoryState = useSelector((state) => state.category);
   const categories = categoryState?.category || [];
 
-  const { data, error, isLoading } = useGetallcourseQuery();
-  console.log(data?.data);
 
   const navigate = useNavigate();
+  const params = useParams();
 
-  const { search, setSeach, filterData } = useSerch(data?.data, [
+  const {
+    data,
+    error,
+    isLoading,
+  } = useGetallcourseQuery();
+const { data: contentData } = useGetcontentQuery();
+  const allCourses = data?.data || [];
+
+  const { search, setSeach, filterData } = useSerch(allCourses, [
     "name",
     "desciption",
   ]);
-  console.log(search);
 
-  const params = useParams();
+  let course = filterData || [];
 
-  let course;
   if (params._id) {
-    course = (filterData || []).filter(
-      (v) => String(v.categories_id?._id || v.categories_id) === String(params._id)
+    course = course.filter(
+      (v) =>
+        String(v?.categories_id?._id || v?.categories_id) ===
+        String(params._id)
     );
-  } else {
-    course = filterData || [];
   }
 
-  console.log("courseeeeee", course);
+  // =========================
+  // Pagination
+  // =========================
 
-  // ================= Pagination START =================
   const [currentPage, setCurrentPage] = useState(1);
-  const coursesPerPage = 6;
+
+  // Only 4 courses per page
+  const coursesPerPage = 4;
 
   const totalPages = Math.ceil(course.length / coursesPerPage);
+
   const startIndex = (currentPage - 1) * coursesPerPage;
 
   const currentCourses = course.slice(
@@ -60,6 +66,10 @@ function Course(props) {
   const handlePageChange = (page) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     }
   };
 
@@ -68,25 +78,41 @@ function Course(props) {
     setCurrentPage(1);
   }, [search, params._id]);
 
-  // Courses count kam hone par valid page maintain karna
+  // Agar courses kam ho jaye aur current page exist na kare
   useEffect(() => {
     if (totalPages > 0 && currentPage > totalPages) {
       setCurrentPage(totalPages);
     }
+
+    if (totalPages === 0) {
+      setCurrentPage(1);
+    }
   }, [totalPages, currentPage]);
 
-  // Dynamic page numbers
+  // =========================
+  // Pagination Numbers
+  // =========================
+
   const getPageNumbers = () => {
     if (totalPages <= 5) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
+      return Array.from(
+        { length: totalPages },
+        (_, index) => index + 1
+      );
     }
 
     if (currentPage <= 2) {
-      return [1, 2, "...", totalPages];
+      return [1, 2, 3, "...", totalPages];
     }
 
     if (currentPage >= totalPages - 1) {
-      return [1, "...", totalPages - 1, totalPages];
+      return [
+        1,
+        "...",
+        totalPages - 2,
+        totalPages - 1,
+        totalPages,
+      ];
     }
 
     return [
@@ -99,68 +125,129 @@ function Course(props) {
       totalPages,
     ];
   };
-  // ================= Pagination END =================
+
+  // =========================
+  // Course Details
+  // =========================
 
   const handlecilck = (_id) => {
     navigate(`/course-details/${_id}`);
   };
 
+  // =========================
+  // Wishlist
+  // =========================
+
   const { data: whistlist } = useGetWhistlistQuery();
-  console.log(whistlist?.data);
 
   const [addWhistlist] = useAddWhistlistMutation();
   const [updateWhitlist] = useUpdateWhistlistMutation();
 
   const handlewhistlist = async (course_id) => {
-    let whistlistUser = whistlist?.data?.find(
-      (v) => v?.user_id === auth?.user?.data?._id,
-    );
+    try {
+      const currentUserId = auth?.user?.data?._id;
 
-    let existData = whistlistUser?.items?.find((v) => v.course === course_id);
-    console.log(existData);
+      if (!currentUserId) {
+        alert("Please login first to use wishlist.");
+        navigate("/login");
+        return;
+      }
 
-    if (existData) {
-      let deletdata = whistlistUser?.items.filter(
-        (v) => v._id !== existData._id,
+      const whistlistUser = whistlist?.data?.find(
+        (v) => String(v?.user_id) === String(currentUserId)
       );
-      console.log(deletdata);
 
-      await updateWhitlist({
-        _id: whistlistUser._id,
-        user_id: auth?.user?.data?._id,
-        items: deletdata,
-      });
+      const existData = whistlistUser?.items?.find(
+        (v) => String(v?.course) === String(course_id)
+      );
 
-      return;
-    }
+      // Remove from wishlist
+      if (existData) {
+        const deleteData = whistlistUser.items.filter(
+          (v) => v._id !== existData._id
+        );
 
-    const ItemsData = [...(whistlistUser?.items || [])];
+        await updateWhitlist({
+          _id: whistlistUser._id,
+          user_id: currentUserId,
+          items: deleteData,
+        });
 
-    ItemsData.push({
-      course: course_id,
-    });
+        return;
+      }
 
-    console.log(ItemsData);
+      // Add course to wishlist
+      const itemsData = [
+        ...(whistlistUser?.items || []),
+        {
+          course: course_id,
+        },
+      ];
 
-    //if user alredy exist obly
-    if (whistlistUser) {
-      await updateWhitlist({
-        _id: whistlistUser._id,
-        user_id: auth?.user?.data?._id,
-        items: ItemsData,
-      });
-    } else {
-      await addWhistlist({
-        user_id: auth?.user?.data?._id,
-        items: ItemsData,
-      });
+      if (whistlistUser) {
+        await updateWhitlist({
+          _id: whistlistUser._id,
+          user_id: currentUserId,
+          items: itemsData,
+        });
+      } else {
+        await addWhistlist({
+          user_id: currentUserId,
+          items: itemsData,
+        });
+      }
+    } catch (error) {
+      console.error("Wishlist error:", error);
+      alert(
+        error?.data?.message ||
+          "Something went wrong with wishlist."
+      );
     }
   };
+
+  // =========================
+  // Loading
+  // =========================
+
+  if (isLoading) {
+    return (
+      <main>
+        <section className="py-5">
+          <div className="container text-center">
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Loading...</span>
+            </div>
+            <p className="mt-3 mb-0">Loading courses...</p>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  // =========================
+  // Error
+  // =========================
+
+  if (error) {
+    return (
+      <main>
+        <section className="py-5">
+          <div className="container text-center">
+            <div className="alert alert-danger">
+              Failed to load courses. Please try again.
+            </div>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main>
       {/* =======================
-Page Banner START */}
+      Page Banner START
+      ======================= */}
+
       <section
         className="bg-blue align-items-center d-flex"
         style={{
@@ -172,16 +259,19 @@ Page Banner START */}
         <div className="container">
           <div className="row">
             <div className="col-12 text-center">
-              {/* Title */}
               <h1 className="text-white">Course Grid Classic</h1>
-              {/* Breadcrumb */}
+
               <div className="d-flex justify-content-center">
                 <nav aria-label="breadcrumb">
                   <ol className="breadcrumb breadcrumb-dark breadcrumb-dots mb-0">
                     <li className="breadcrumb-item">
                       <a href="#">Home</a>
                     </li>
-                    <li className="breadcrumb-item active" aria-current="page">
+
+                    <li
+                      className="breadcrumb-item active"
+                      aria-current="page"
+                    >
                       Courses classic
                     </li>
                   </ol>
@@ -191,18 +281,26 @@ Page Banner START */}
           </div>
         </div>
       </section>
+
       {/* =======================
-Page Banner END */}
+      Page Banner END
+      ======================= */}
+
       {/* =======================
-Page content START */}
+      Page content START
+      ======================= */}
+
       <section className="py-5">
         <div className="container">
           <div className="row">
             {/* Main content START */}
-            <div className="col-lg-8 col-xl-9">
+
+            <div className="row g-4">
               {/* Search option START */}
+
               <div className="row mb-4 align-items-center">
-                {/* Search bar */}
+                {/* Search */}
+
                 <div className="col-xl-6">
                   <form
                     className="bg-body shadow rounded p-2"
@@ -213,8 +311,12 @@ Page content START */}
                         className="form-control me-1"
                         type="search"
                         placeholder="Find your course"
-                        onChange={(e) => setSeach(e.target.value)}
+                        value={search || ""}
+                        onChange={(e) =>
+                          setSeach(e.target.value)
+                        }
                       />
+
                       <button
                         type="button"
                         className="btn btn-primary mb-0 rounded z-index-1"
@@ -224,7 +326,9 @@ Page content START */}
                     </div>
                   </form>
                 </div>
-                {/* Select option */}
+
+                {/* Sort */}
+
                 <div className="col-xl-3 mt-3 mt-xl-0">
                   <form className="bg-body shadow rounded p-2 input-borderless">
                     <select
@@ -232,15 +336,22 @@ Page content START */}
                       aria-label=".form-select-sm"
                     >
                       <option value>Most Viewed</option>
-                      <option>Recently search</option>
-                      <option>Most popular</option>
-                      <option>Top rated</option>
+                      <option value="recent">
+                        Recently search
+                      </option>
+                      <option value="popular">
+                        Most popular
+                      </option>
+                      <option value="rated">
+                        Top rated
+                      </option>
                     </select>
                   </form>
                 </div>
-                {/* Content */}
+
+                {/* Filter button */}
+
                 <div className="col-12 col-xl-3 d-flex justify-content-between align-items-center mt-3 mt-xl-0">
-                  {/* Advanced filter responsive toggler START */}
                   <button
                     className="btn btn-primary mb-0 d-lg-none"
                     type="button"
@@ -248,221 +359,402 @@ Page content START */}
                     data-bs-target="#offcanvasNavbar"
                     aria-controls="offcanvasNavbar"
                   >
-                    <i className="fas fa-sliders-h me-1" /> Show filter
+                    <i className="fas fa-sliders-h me-1" />
+                    Show filter
                   </button>
-                  {/* Advanced filter responsive toggler END */}
-                  {/* <p className="mb-0 text-end">Showing 1-7 of 32 result</p> */}
                 </div>
               </div>
+
               {/* Search option END */}
-              {/* Course Grid START */}
-              <div className="row g-4">
-                {currentCourses.map((v) => {
-                  let whistlistUser = whistlist?.data?.find(
-                    (v) => v.user_id === auth?.user?.data?._id,
-                  );
 
-                  let existData = whistlistUser?.items?.some(
-                    (v2) => v2.course === v._id,
-                  );
-                  console.log(existData);
+              {/* =======================
+              Course Grid START
+              ======================= */}
 
-                  const imgUrl = v.course_img?.[0]?.url || "assets/images/courses/4by3/08.jpg";
-                  const catObj = categories.find((c) => c._id === v.categories_id);
-                  const catName = catObj ? catObj.name : "";
+              {currentCourses.length > 0 ? (
+                <div className="row g-4">
+                  {currentCourses.map((v) => {
+                    const whistlistUser =
+                      whistlist?.data?.find(
+                        (item) =>
+                          String(item?.user_id) ===
+                          String(
+                            auth?.user?.data?._id
+                          )
+                      );
 
-                  return (
-                    <div key={v._id} className="col-sm-6 col-md-6 col-xl-4">
+                    const existData =
+                      whistlistUser?.items?.some(
+                        (item) =>
+                          String(item?.course) ===
+                          String(v?._id)
+                      );
+
+                    const imgUrl =
+                      v?.course_img?.[0]?.url ||
+                      "assets/images/courses/4by3/08.jpg";
+
+                    const categoryId =
+                      v?.categories_id?._id ||
+                      v?.categories_id;
+
+                    const catObj = categories.find(
+                      (c) =>
+                        String(c?._id) ===
+                        String(categoryId)
+                    );
+
+                    const catName = catObj?.name || "";
+
+                    return (
                       <div
-                        className="card action-trigger-hover border-0 shadow-sm rounded-3 overflow-hidden h-100 position-relative cursor-pointer"
-                        onClick={() => handlecilck(v._id)}
+                        key={v._id}
+                        className="col-sm-6 col-md-6 col-xl-6"
                       >
-                        {/* Image overlay block */}
-                        <div className="position-relative overflow-hidden" style={{ height: "200px" }}>
-                          <img
-                            src={imgUrl}
-                            className="card-img-top w-100 h-100 object-fit-cover"
-                            alt={v.name}
-                            style={{ transition: "transform 0.4s ease" }}
-                          />
-                          {/* Category Badge overlay */}
-                          {catName && (
-                            <span className="badge bg-primary bg-opacity-10 text-primary position-absolute top-0 start-0 m-3 z-index-2">
-                              {catName}
-                            </span>
-                          )}
-                          {/* Wishlist Button Overlay */}
-                          <button
-                            className="btn btn-sm btn-white shadow rounded-circle position-absolute top-0 end-0 m-3 z-index-2 d-flex align-items-center justify-content-center"
-                            style={{ width: "34px", height: "34px", border: "none" }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handlewhistlist(v._id);
+                        <div
+                          className="card action-trigger-hover border-0 shadow-sm rounded-3 overflow-hidden h-100 position-relative cursor-pointer"
+                          onClick={() =>
+                            handlecilck(v._id)
+                          }
+                        >
+                          {/* Image */}
+
+                          <div
+                            className="position-relative overflow-hidden"
+                            style={{
+                              height: "220px",
                             }}
                           >
-                            {existData ? (
-                              <FavoriteIcon className="text-danger" style={{ fontSize: "18px" }} />
-                            ) : (
-                              <FavoriteBorderIcon className="text-muted" style={{ fontSize: "18px" }} />
+                            <img
+                              src={imgUrl}
+                              className="card-img-top w-100 h-100 object-fit-cover"
+                              alt={v.name}
+                              style={{
+                                transition:
+                                  "transform 0.4s ease",
+                              }}
+                            />
+
+                            {/* Category */}
+
+                            {catName && (
+                              <span className="badge bg-primary bg-opacity-10 text-primary position-absolute top-0 start-0 m-3 z-index-2">
+                                {catName}
+                              </span>
                             )}
-                          </button>
-                        </div>
 
-                        {/* Card body */}
-                        <div className="card-body p-4 d-flex flex-column justify-content-between">
-                          <div>
-                            {/* Title */}
-                            <h5 className="card-title fw-semibold text-dark hover-primary mb-2 line-clamp-2">
-                              {v.name}
-                            </h5>
+                            {/* Wishlist */}
 
-                            {/* Description */}
-                            <p className="card-text text-muted mb-3 line-clamp-2 small">
-                              {v.description || v.desciption}
-                            </p>
-
-                            {/* Rating */}
-                            <div className="d-flex align-items-center mb-3">
-                              <ul className="list-inline mb-0 me-2 small">
-                                <li className="list-inline-item me-0"><i className="fas fa-star text-warning" /></li>
-                                <li className="list-inline-item me-0"><i className="fas fa-star text-warning" /></li>
-                                <li className="list-inline-item me-0"><i className="fas fa-star text-warning" /></li>
-                                <li className="list-inline-item me-0"><i className="fas fa-star text-warning" /></li>
-                                <li className="list-inline-item me-0"><i className="far fa-star text-warning" /></li>
-                              </ul>
-                              <span className="small text-muted fw-light">(4.0)</span>
-                            </div>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-white shadow rounded-circle position-absolute top-0 end-0 m-3 z-index-2 d-flex align-items-center justify-content-center"
+                              style={{
+                                width: "34px",
+                                height: "34px",
+                                border: "none",
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handlewhistlist(
+                                  v._id
+                                );
+                              }}
+                            >
+                              {existData ? (
+                                <FavoriteIcon
+                                  className="text-danger"
+                                  style={{
+                                    fontSize: "18px",
+                                  }}
+                                />
+                              ) : (
+                                <FavoriteBorderIcon
+                                  className="text-muted"
+                                  style={{
+                                    fontSize: "18px",
+                                  }}
+                                />
+                              )}
+                            </button>
                           </div>
 
-                          {/* Footer */}
-                          <div>
-                            <hr className="my-2 opacity-1" />
-                            <div className="d-flex justify-content-between align-items-center">
-                              <div className="hstack gap-3 text-muted small">
-                                <span>
-                                  <i className="far fa-clock text-danger me-1" />
-                                  {v.duration || "12h 56m"}
-                                </span>
-                                <span>
-                                  <i className="fas fa-table text-orange me-1" />
-                                  15 lectures
+                          {/* Card Body */}
+
+                          <div className="card-body p-4 d-flex flex-column justify-content-between">
+                            <div>
+                              {/* Title */}
+
+                              <h5 className="card-title fw-semibold text-dark hover-primary mb-2 line-clamp-2">
+                                {v.name}
+                              </h5>
+
+                              {/* Description */}
+
+                              <p className="card-text text-muted mb-3 line-clamp-2 small">
+                                {v.description ||
+                                  v.desciption ||
+                                  "Learn useful skills with this course."}
+                              </p>
+
+                              {/* Rating */}
+
+                              <div className="d-flex align-items-center mb-3">
+                                <ul className="list-inline mb-0 me-2 small">
+                                  <li className="list-inline-item me-0">
+                                    <i className="fas fa-star text-warning" />
+                                  </li>
+
+                                  <li className="list-inline-item me-0">
+                                    <i className="fas fa-star text-warning" />
+                                  </li>
+
+                                  <li className="list-inline-item me-0">
+                                    <i className="fas fa-star text-warning" />
+                                  </li>
+
+                                  <li className="list-inline-item me-0">
+                                    <i className="fas fa-star text-warning" />
+                                  </li>
+
+                                  <li className="list-inline-item me-0">
+                                    <i className="far fa-star text-warning" />
+                                  </li>
+                                </ul>
+
+                                <span className="small text-muted fw-light">
+                                  (4.0)
                                 </span>
                               </div>
-                              <span className="h6 text-success mb-0 fw-bold">
-                                {v.fees === 0 || !v.fees ? "Free" : `$${v.fees}`}
-                              </span>
+                            </div>
+
+                            {/* Footer */}
+
+                            <div>
+                              <hr className="my-2 opacity-1" />
+
+                              <div className="d-flex justify-content-between align-items-center">
+                                <div className="hstack gap-3 text-muted small">
+                                  <span>
+                                    <i className="far fa-clock text-danger me-1" />
+
+                                    {v.duration ||
+                                      "12h 56m"}
+                                  </span>
+<span>
+  <i className="fas fa-table text-orange me-1" />
+  {contentData?.data?.filter(
+    (content) =>
+      String(content.course_id?._id || content.course_id) === String(v._id)
+  ).length || 0} lectures
+</span>
+                                </div>
+
+                                <span className="h6 text-success mb-0 fw-bold">
+                                  {v.fees === 0 ||
+                                  !v.fees
+                                    ? "Free"
+                                    : `$${v.fees}`}
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-              {/* Course Grid END */}
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="card border-0 shadow-sm p-5 text-center">
+                  <h4 className="mb-2">
+                    No courses found
+                  </h4>
 
-              {/* Pagination START */}
-{course.length > 0 && (
-  <div className="col-12">
-    <nav
-      className="mt-4 d-flex justify-content-center"
-      aria-label="Course pagination"
-    >
-      <ul className="pagination pagination-primary-soft rounded mb-0">
+                  <p className="text-muted mb-0">
+                    Try another search or category.
+                  </p>
+                </div>
+              )}
 
-        {/* First Page */}
-        <li className={`page-item mb-0 ${currentPage === 1 ? "disabled" : ""}`}>
-          <button
-            type="button"
-            className="page-link"
-            disabled={currentPage === 1}
-            onClick={() => handlePageChange(1)}
-          >
-            <i className="fas fa-angle-double-left" />
-          </button>
-        </li>
+              {/* =======================
+              Course Grid END
+              ======================= */}
 
-        {/* Previous */}
-        <li className={`page-item mb-0 ${currentPage === 1 ? "disabled" : ""}`}>
-          <button
-            type="button"
-            className="page-link"
-            disabled={currentPage === 1}
-            onClick={() => handlePageChange(currentPage - 1)}
-          >
-            <i className="fas fa-angle-left" />
-          </button>
-        </li>
+              {/* =======================
+              Pagination START
+              ======================= */}
 
-        {/* Page Numbers */}
-        {Array.from(
-          { length: Math.max(totalPages, 1) },
-          (_, index) => index + 1
-        ).map((page) => (
-          <li
-            key={page}
-            className={`page-item mb-0 ${
-              currentPage === page ? "active" : ""
-            }`}
-          >
-            <button
-              type="button"
-              className="page-link"
-              onClick={() => handlePageChange(page)}
-            >
-              {page}
-            </button>
-          </li>
-        ))}
+              {course.length > 0 && totalPages > 1 && (
+               <div className="row g-4 justify-content-center">
+                  <nav
+                    className="mt-5 d-flex justify-content-center"
+                    aria-label="Course pagination"
+                  >
+                    <ul className="pagination pagination-primary-soft rounded mb-0">
+                      {/* First */}
 
-        {/* Next */}
-        <li
-          className={`page-item mb-0 ${
-            currentPage === totalPages ? "disabled" : ""
-          }`}
-        >
-          <button
-            type="button"
-            className="page-link"
-            disabled={currentPage === totalPages}
-            onClick={() => handlePageChange(currentPage + 1)}
-          >
-            <i className="fas fa-angle-right" />
-          </button>
-        </li>
+                      <li
+                        className={`page-item mb-0 ${
+                          currentPage === 1
+                            ? "disabled"
+                            : ""
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          className="page-link"
+                          disabled={currentPage === 1}
+                          onClick={() =>
+                            handlePageChange(1)
+                          }
+                        >
+                          <i className="fas fa-angle-double-left" />
+                        </button>
+                      </li>
 
-        {/* Last Page */}
-        <li
-          className={`page-item mb-0 ${
-            currentPage === totalPages ? "disabled" : ""
-          }`}
-        >
-          <button
-            type="button"
-            className="page-link"
-            disabled={currentPage === totalPages}
-            onClick={() => handlePageChange(totalPages)}
-          >
-            <i className="fas fa-angle-double-right" />
-          </button>
-        </li>
+                      {/* Previous */}
 
-      </ul>
-    </nav>
+                      <li
+                        className={`page-item mb-0 ${
+                          currentPage === 1
+                            ? "disabled"
+                            : ""
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          className="page-link"
+                          disabled={currentPage === 1}
+                          onClick={() =>
+                            handlePageChange(
+                              currentPage - 1
+                            )
+                          }
+                        >
+                          <i className="fas fa-angle-left" />
+                        </button>
+                      </li>
 
-    <p className="text-center text-muted mt-3 mb-0">
-      Showing {startIndex + 1} to{" "}
-      {Math.min(startIndex + coursesPerPage, course.length)} of{" "}
-      {course.length} courses
-    </p>
-  </div>
-)}
-{/* Pagination END */}
+                      {/* Page Numbers */}
+
+                      {getPageNumbers().map(
+                        (page, index) => {
+                          if (page === "...") {
+                            return (
+                              <li
+                                key={`dots-${index}`}
+                                className="page-item mb-0 disabled"
+                              >
+                                <span className="page-link">
+                                  ...
+                                </span>
+                              </li>
+                            );
+                          }
+
+                          return (
+                            <li
+                              key={page}
+                              className={`page-item mb-0 ${
+                                currentPage === page
+                                  ? "active"
+                                  : ""
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                className="page-link"
+                                onClick={() =>
+                                  handlePageChange(
+                                    page
+                                  )
+                                }
+                              >
+                                {page}
+                              </button>
+                            </li>
+                          );
+                        }
+                      )}
+
+                      {/* Next */}
+
+                      <li
+                        className={`page-item mb-0 ${
+                          currentPage === totalPages
+                            ? "disabled"
+                            : ""
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          className="page-link"
+                          disabled={
+                            currentPage ===
+                            totalPages
+                          }
+                          onClick={() =>
+                            handlePageChange(
+                              currentPage + 1
+                            )
+                          }
+                        >
+                          <i className="fas fa-angle-right" />
+                        </button>
+                      </li>
+
+                      {/* Last */}
+
+                      <li
+                        className={`page-item mb-0 ${
+                          currentPage === totalPages
+                            ? "disabled"
+                            : ""
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          className="page-link"
+                          disabled={
+                            currentPage ===
+                            totalPages
+                          }
+                          onClick={() =>
+                            handlePageChange(
+                              totalPages
+                            )
+                          }
+                        >
+                          <i className="fas fa-angle-double-right" />
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+
+                  {/* Showing text */}
+
+                  <p className="text-center text-muted mt-3 mb-0">
+                    Showing{" "}
+                    {startIndex + 1} to{" "}
+                    {Math.min(
+                      startIndex +
+                        coursesPerPage,
+                      course.length
+                    )}{" "}
+                    of {course.length} courses
+                  </p>
+                </div>
+              )}
+
+              {/* =======================
+              Pagination END
+              ======================= */}
             </div>
+
             {/* Main content END */}
+
             {/* Right sidebar START */}
+
             <div className="col-lg-4 col-xl-3 pt-5 pt-lg-0">
-              {/* Responsive offcanvas body START */}
               <nav className="navbar navbar-light navbar-expand-lg mx-0">
                 <div
                   className="offcanvas offcanvas-end"
@@ -471,9 +763,13 @@ Page content START */}
                   aria-labelledby="offcanvasNavbarLabel"
                 >
                   <div className="offcanvas-header bg-light">
-                    <h5 className="offcanvas-title" id="offcanvasNavbarLabel">
+                    <h5
+                      className="offcanvas-title"
+                      id="offcanvasNavbarLabel"
+                    >
                       Advance Filter
                     </h5>
+
                     <button
                       type="button"
                       className="btn-close text-reset"
@@ -481,25 +777,25 @@ Page content START */}
                       aria-label="Close"
                     />
                   </div>
-                  
-                  {/* Button */}
-                  
                 </div>
               </nav>
-              {/* Responsive offcanvas body END */}
             </div>
+
             {/* Right sidebar END */}
           </div>
-          {/* Row END */}
         </div>
       </section>
+
       {/* =======================
-Page content END */}
+      Page content END
+      ======================= */}
+
       {/* =======================
-Newsletter START */}
+      Newsletter START
+      ======================= */}
+
       <section className="pt-0">
         <div className="container position-relative overflow-hidden">
-          {/* SVG decoration */}
           <figure className="position-absolute top-50 start-50 translate-middle ms-3">
             <svg>
               <path
@@ -508,18 +804,21 @@ Newsletter START */}
                 fillRule="evenodd"
                 opacity=".502"
               />
+
               <path
                 d="m775 102.5c0 5.799-4.701 10.5-10.5 10.5-5.798 0-10.499-4.701-10.499-10.5 0-5.798 4.701-10.499 10.499-10.499 5.799 0 10.5 4.701 10.5 10.499z"
                 fill="#fff"
                 fillRule="evenodd"
                 opacity=".102"
               />
+
               <path
                 d="m192 102c0 6.626-5.373 11.999-12 11.999s-11.999-5.373-11.999-11.999c0-6.628 5.372-12 11.999-12s12 5.372 12 12z"
                 fill="#fff"
                 fillRule="evenodd"
                 opacity=".2"
               />
+
               <path
                 d="m20.499 10.25c0 5.66-4.589 10.249-10.25 10.249-5.66 0-10.249-4.589-10.249-10.249-0-5.661 4.589-10.25 10.249-10.25 5.661-0 10.25 4.589 10.25 10.25z"
                 fill="#fff"
@@ -528,7 +827,7 @@ Newsletter START */}
               />
             </svg>
           </figure>
-          {/* Svg decoration */}
+
           <figure className="position-absolute bottom-0 end-0 mb-5 d-none d-sm-block">
             <svg
               className="rotate-130"
@@ -542,6 +841,7 @@ Newsletter START */}
                 strokeWidth={2}
                 d="M0,7.2c16,0,16,25.5,31.9,25.5c16,0,16-25.5,31.9-25.5c16,0,16,25.5,31.9,25.5c16,0,16-25.5,31.9-25.5 c16,0,16,25.5,31.9,25.5c16,0,16-25.5,31.9-25.5c16,0,16,25.5,31.9,25.5s16-25.5,31.9-25.5"
               />
+
               <path
                 stroke="white"
                 fill="none"
@@ -550,28 +850,30 @@ Newsletter START */}
               />
             </svg>
           </figure>
+
           <div className="bg-grad-pink p-3 p-sm-5 rounded-3">
             <div className="row justify-content-center position-relative">
-              {/* SVG decoration */}
               <figure className="fill-white opacity-1 position-absolute top-50 start-0 translate-middle-y">
                 <svg width="141px" height="141px">
                   <path d="M140.520,70.258 C140.520,109.064 109.062,140.519 70.258,140.519 C31.454,140.519 -0.004,109.064 -0.004,70.258 C-0.004,31.455 31.454,-0.003 70.258,-0.003 C109.062,-0.003 140.520,31.455 140.520,70.258 Z" />
                 </svg>
               </figure>
-              {/* Newsletter */}
+
               <div className="col-12 position-relative my-2 my-sm-3">
                 <div className="row align-items-center">
-                  {/* Title */}
                   <div className="col-lg-6">
                     <h3 className="text-white mb-3 mb-lg-0">
-                      Are you ready for a more great Conversation?
+                      Are you ready for a more great
+                      Conversation?
                     </h3>
                   </div>
-                  {/* Input item */}
+
                   <div className="col-lg-6 text-lg-end">
                     <form
                       className="bg-body rounded p-2"
-                      onSubmit={(e) => e.preventDefault()}
+                      onSubmit={(e) =>
+                        e.preventDefault()
+                      }
                     >
                       <div className="input-group">
                         <input
@@ -579,6 +881,7 @@ Newsletter START */}
                           type="email"
                           placeholder="Type your email here"
                         />
+
                         <button
                           type="button"
                           className="btn btn-dark mb-0 rounded"
@@ -590,16 +893,18 @@ Newsletter START */}
                   </div>
                 </div>
               </div>
-            </div>{" "}
-            {/* Row END */}
+            </div>
           </div>
         </div>
       </section>
+
       {/* =======================
-Newsletter END */}
+      Newsletter END
+      ======================= */}
     </main>
   );
 }
+
 export default Course;
 
 

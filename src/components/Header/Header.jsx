@@ -1,5 +1,5 @@
 
-import React, { useEffect, useContext } from "react";
+import React, { useEffect, useContext, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { NavLink, useNavigate } from "react-router-dom";
 import { LogoutUser } from "../../redux/slice/auth.slice";
@@ -8,6 +8,7 @@ import Switch from "@mui/material/Switch";
 import { styled } from "@mui/material/styles";
 import { getCategory } from "../../redux/slice/CategorySlice.js";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import { useGetCoupanQuery } from "../../redux/Api/coupan.api";
 
 const MaterialUISwitch = styled(Switch)(({ theme }) => ({
   width: 62,
@@ -55,8 +56,19 @@ function Header() {
   const dispatch = useDispatch();
   const themedata = useContext(ThemeContext);
 
+  const [showCoupon, setShowCoupon] = useState(true);
+
   const cateData = useSelector((state) => state.category);
   const auth = useSelector((state) => state.auth);
+
+  const {
+    data: coupanData,
+    isLoading: coupanLoading,
+    error: coupanError,
+  } = useGetCoupanQuery();
+
+  console.log("Coupon API Response:", coupanData);
+  console.log("Coupon API Error:", coupanError);
 
   const user = auth?.user?.data ?? auth?.user ?? null;
 
@@ -73,6 +85,21 @@ function Header() {
       category.parent_id === null ||
       category.parent_id === undefined
   );
+
+  const couponList = Array.isArray(coupanData?.data)
+    ? coupanData.data
+    : [];
+
+  const activeCoupan = couponList.find((item) => {
+    const limit = Number(item?.limit);
+    const used = Number(item?.use || 0);
+
+    return (
+      item?.code &&
+      Number(item?.discount) > 0 &&
+      limit > used
+    );
+  });
 
   useEffect(() => {
     dispatch(getCategory());
@@ -108,6 +135,16 @@ function Header() {
       navigation("/Auth");
     } catch (error) {
       console.error("Logout failed:", error);
+    }
+  };
+
+  const handleCopyCoupon = async () => {
+    try {
+      await navigator.clipboard.writeText(activeCoupan.code);
+      alert("Coupon code copied successfully!");
+    } catch (error) {
+      console.error("Coupon copy failed:", error);
+      alert("Unable to copy coupon code.");
     }
   };
 
@@ -343,15 +380,141 @@ function Header() {
                 </div>
               )}
             </div>
-
           </div>
         </div>
       </nav>
+
+      {/* Coupon Offer Banner */}
+      {!coupanLoading && activeCoupan && showCoupon && (
+        <div className="container-fluid px-3 px-xl-4 py-3">
+          <div
+            className="position-relative overflow-hidden rounded-4 p-3 p-md-4"
+            style={{
+              background:
+                "linear-gradient(110deg, #101b46 0%, #253f91 55%, #6c42a5 100%)",
+              color: "#fff",
+              boxShadow: "0 8px 25px rgba(30, 50, 110, 0.18)",
+            }}
+          >
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => setShowCoupon(false)}
+              aria-label="Close coupon banner"
+              title="Close offer"
+              className="btn p-0 border-0"
+              style={{
+                position: "absolute",
+                top: "8px",
+                right: "12px",
+                width: "34px",
+                height: "34px",
+                borderRadius: "50%",
+                background: "rgba(255,255,255,0.18)",
+                color: "#fff",
+                fontSize: "26px",
+                fontWeight: "bold",
+                lineHeight: "30px",
+                cursor: "pointer",
+                zIndex: 5,
+              }}
+            >
+              ×
+            </button>
+
+            <div className="row align-items-center g-3">
+              <div className="col-md-6">
+                <div className="d-flex align-items-center gap-2 mb-2">
+                  <span
+                    className="badge rounded-pill px-3 py-2"
+                    style={{
+                      background: "#ffcf5c",
+                      color: "#172554",
+                    }}
+                  >
+                    SPECIAL OFFER
+                  </span>
+
+                  <span className="small text-white-50">
+                    Limited offer
+                  </span>
+                </div>
+
+                <h3 className="text-white fw-bold mb-1">
+                  Learn More, Pay Less!
+                </h3>
+
+                <p className="mb-0 text-white-50">
+                  Get an exclusive discount on your favourite courses.
+                </p>
+              </div>
+
+              <div className="col-md-6">
+                <div className="d-flex align-items-center justify-content-md-end gap-3 flex-wrap">
+                  <div className="text-center">
+                    <div
+                      className="fw-bold"
+                      style={{
+                        fontSize: "36px",
+                        lineHeight: 1.2,
+                        color: "#ffcf5c",
+                      }}
+                    >
+                      {activeCoupan.discount}% OFF
+                    </div>
+
+                    <span className="small text-white-50">
+                      Use coupon code
+                    </span>
+                  </div>
+
+                  <div
+                    className="rounded-3 px-3 py-2 text-center"
+                    style={{
+                      background: "#fff",
+                      color: "#172554",
+                      border: "2px dashed #ffcf5c",
+                      minWidth: "125px",
+                    }}
+                  >
+                    <div className="small fw-semibold">
+                      COUPON CODE
+                    </div>
+
+                    <div className="fw-bold fs-5">
+                      {activeCoupan.code}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn btn-warning fw-bold rounded-pill px-4"
+                    onClick={handleCopyCoupon}
+                  >
+                    <i className="bi bi-copy me-2" />
+                    Copy Code
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn btn-light fw-bold rounded-pill px-4"
+                    onClick={() => navigation("/course")}
+                  >
+                    Explore Courses
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
 
 export default Header;
+
+
 
 
 
