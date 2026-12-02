@@ -12,6 +12,7 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import { useGetcontentQuery } from "../../redux/Api/content.api";
 
+
 function Course() {
   const auth = useSelector((state) => state.auth);
 
@@ -259,9 +260,9 @@ const { data: contentData } = useGetcontentQuery();
         <div className="container">
           <div className="row">
             <div className="col-12 text-center">
-              <h1 className="text-white">Course Grid Classic</h1>
+              <h1 className="text-white">All Courses</h1>
 
-              <div className="d-flex justify-content-center">
+              {/* <div className="d-flex justify-content-center">
                 <nav aria-label="breadcrumb">
                   <ol className="breadcrumb breadcrumb-dark breadcrumb-dots mb-0">
                     <li className="breadcrumb-item">
@@ -276,7 +277,7 @@ const { data: contentData } = useGetcontentQuery();
                     </li>
                   </ol>
                 </nav>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -302,7 +303,31 @@ const { data: contentData } = useGetcontentQuery();
                 {/* Search */}
 
                 <div className="col-xl-6">
-                  <form
+
+                <form
+  className="bg-body shadow rounded p-2"
+  onSubmit={(e) => e.preventDefault()}
+>
+  <div className="input-group input-borderless">
+    <input
+      className="form-control me-1"
+      type="search"
+      placeholder="Find your course"
+      value={search || ""}
+      onChange={(e) => setSeach(e.target.value)}
+    />
+
+    <button
+      type="button"
+      className="btn btn-primary mb-0 rounded z-index-1"
+      onClick={() => setSeach(search.trim())}
+    >
+      <i className="fas fa-search" />
+    </button>
+  </div>
+</form>
+
+                  {/* <form
                     className="bg-body shadow rounded p-2"
                     onSubmit={(e) => e.preventDefault()}
                   >
@@ -324,7 +349,7 @@ const { data: contentData } = useGetcontentQuery();
                         <i className="fas fa-search" />
                       </button>
                     </div>
-                  </form>
+                  </form> */}
                 </div>
 
                 {/* Sort */}
@@ -445,37 +470,37 @@ const { data: contentData } = useGetcontentQuery();
 
                             {/* Wishlist */}
 
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-white shadow rounded-circle position-absolute top-0 end-0 m-3 z-index-2 d-flex align-items-center justify-content-center"
-                              style={{
-                                width: "34px",
-                                height: "34px",
-                                border: "none",
-                              }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handlewhistlist(
-                                  v._id
-                                );
-                              }}
-                            >
-                              {existData ? (
-                                <FavoriteIcon
-                                  className="text-danger"
-                                  style={{
-                                    fontSize: "18px",
-                                  }}
-                                />
-                              ) : (
-                                <FavoriteBorderIcon
-                                  className="text-muted"
-                                  style={{
-                                    fontSize: "18px",
-                                  }}
-                                />
-                              )}
-                            </button>
+                            {/* Wishlist */}
+<button
+  type="button"
+  className="btn btn-white shadow rounded-circle position-absolute top-0 end-0 m-3 z-index-2 d-flex align-items-center justify-content-center"
+  style={{
+    width: "38px",
+    height: "38px",
+    border: "none",
+    padding: 0,
+  }}
+  onClick={(e) => {
+    e.stopPropagation();
+    handlewhistlist(v._id);
+  }}
+>
+  {existData ? (
+    <FavoriteIcon
+      className="text-danger"
+      style={{
+        fontSize: "22px",
+      }}
+    />
+  ) : (
+    <FavoriteBorderIcon
+      className="text-muted"
+      style={{
+        fontSize: "22px",
+      }}
+    />
+  )}
+</button>
                           </div>
 
                           {/* Card Body */}

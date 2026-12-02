@@ -299,16 +299,16 @@ const handleEdit = (courseId) => {
                               <td>
 
                                 {/* EDIT */}
-                                <button
+                                {/* <button
                                   type="button"
                                   className="btn btn-sm btn-success-soft btn-round me-1 mb-0"
                                   title="Edit Course"
                                   onClick={() =>
                                     handleEdit(v._id)
-                                  }
-                                >
-                                  <i className="far fa-fw fa-edit" />
-                                </button>
+                                  } */}
+                                {/* > */}
+                                  {/* <i className="far fa-fw fa-edit" /> */}
+                                {/* </button> */}
 
                                 {/* DELETE */}
                                 <button

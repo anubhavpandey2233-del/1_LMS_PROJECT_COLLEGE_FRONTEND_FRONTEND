@@ -74,52 +74,54 @@ function Cart() {
 
   const finalamount = Math.max(totalcost - price, 0);
 
-  const handelcoupan = () => {
+  
+const handelcoupan = () => {
     const enteredCode = coupans?.trim();
 
     if (!enteredCode) {
-      setDiscount(null);
-      setDiscountAmount(0);
-      alert("Please enter coupon code.");
-      return;
+        setDiscount(null);
+        setDiscountAmount(0);
+        alert("Please enter coupon code.");
+        return;
     }
 
     const coupandiscount = coupan?.data?.find(
-      (v) =>
-        v?.code?.toLowerCase() === enteredCode.toLowerCase()
+        (v) =>
+            v?.code?.toLowerCase() === enteredCode.toLowerCase()
     );
 
     if (!coupandiscount) {
-      setDiscount(null);
-      setDiscountAmount(0);
-      alert("Invalid coupon code.");
-      return;
+        setDiscount(null);
+        setDiscountAmount(0);
+        alert("Invalid coupon code.");
+        return;
     }
 
     if (
-      Number(coupandiscount?.limit || 0) <=
-      Number(coupandiscount?.use || 0)
+        Number(coupandiscount?.limit || 0) <=
+        Number(coupandiscount?.use || 0)
     ) {
-      setDiscount(null);
-      setDiscountAmount(0);
-      alert("This coupon has reached its usage limit.");
-      return;
+        setDiscount(null);
+        setDiscountAmount(0);
+        alert("This coupon has reached its usage limit.");
+        return;
     }
 
-    const discountValue = Number(coupandiscount?.discount || 0);
+    const discountValue = parseFloat(coupandiscount?.discount);
 
-    if (discountValue <= 0) {
-      setDiscount(null);
-      setDiscountAmount(0);
-      alert("This coupon is not valid.");
-      return;
+    if (!Number.isFinite(discountValue) || discountValue <= 0 || discountValue > 100) {
+        setDiscount(null);
+        setDiscountAmount(0);
+        alert("This coupon is not valid.");
+        return;
     }
 
     setDiscount(coupandiscount);
     setDiscountAmount(discountValue);
 
     alert(`${discountValue}% coupon applied successfully! 🎉`);
-  };
+};
+
 
   const handlecheckout = async () => {
     try {
@@ -225,7 +227,7 @@ function Cart() {
               <div className="bg-light p-4 text-center rounded-3">
                 <h1 className="m-0">My cart</h1>
 
-                <div className="d-flex justify-content-center">
+                {/* <div className="d-flex justify-content-center">
                   <nav aria-label="breadcrumb">
                     <ol className="breadcrumb breadcrumb-dots mb-0">
                       <li className="breadcrumb-item">
@@ -244,7 +246,7 @@ function Cart() {
                       </li>
                     </ol>
                   </nav>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
@@ -375,7 +377,7 @@ function Cart() {
 
                     {discount && (
                       <small className="text-success d-block mt-2">
-                        Coupon applied: {discount?.discount}% off
+                       Coupon applied: {discountAmount}% off
                       </small>
                     )}
                   </div>

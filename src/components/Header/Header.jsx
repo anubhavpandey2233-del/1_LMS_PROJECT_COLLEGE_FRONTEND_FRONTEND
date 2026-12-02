@@ -65,7 +65,9 @@ function Header() {
     data: coupanData,
     isLoading: coupanLoading,
     error: coupanError,
-  } = useGetCoupanQuery();
+} = useGetCoupanQuery(undefined, {
+    pollingInterval: 3000,
+});
 
   console.log("Coupon API Response:", coupanData);
   console.log("Coupon API Error:", coupanError);
@@ -90,16 +92,17 @@ function Header() {
     ? coupanData.data
     : [];
 
-  const activeCoupan = couponList.find((item) => {
-    const limit = Number(item?.limit);
-    const used = Number(item?.use || 0);
+const activeCoupan = [...couponList].reverse().find((item) => {
+  const limit = Number(item?.limit);
+  const used = Number(item?.use || 0);
+  const discount = parseFloat(item?.discount);
 
-    return (
-      item?.code &&
-      Number(item?.discount) > 0 &&
-      limit > used
-    );
-  });
+  return (
+    item?.code &&
+    discount > 0 &&
+    limit > used
+  );
+});
 
   useEffect(() => {
     dispatch(getCategory());
@@ -460,7 +463,7 @@ function Header() {
                         color: "#ffcf5c",
                       }}
                     >
-                      {activeCoupan.discount}% OFF
+                     {activeCoupan.discount} OFF
                     </div>
 
                     <span className="small text-white-50">

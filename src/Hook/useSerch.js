@@ -17,11 +17,11 @@ function useSerch(data, key) {
     const filterData = handleFilter()
     console.log(filterData);
 
-    return {
-        Search,
-        setSeach,
-        filterData
-    }
+  return {
+    search: Search,
+    setSeach,
+    filterData
+}
 }
 
 export default useSerch;

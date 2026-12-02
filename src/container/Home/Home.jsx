@@ -721,7 +721,7 @@ Action box START */}
 Action box END */}
       {/* =======================
 Trending courses START */}
-      <section className="py-5">
+      <section className="py-5" id='trending'>
         <div className="container px-4">
           {/* TITLE */}
           <div className="row mb-4">
@@ -734,6 +734,8 @@ Trending courses START */}
           {/* SWIPER */}
           <Swiper
             modules={[Navigation, Autoplay]}
+              className="trending-swiper"
+
             navigation
             spaceBetween={20}
             autoplay={{ delay: 3000, disableOnInteraction: false }}
@@ -760,8 +762,8 @@ Trending courses START */}
 
                 <SwiperSlide key={v._id}>
                   <div>
-                    <div
-                      className="card action-trigger-hover border cursor-pointer"
+                   <div className="card action-trigger-hover border cursor-pointer course-card"
+                    
                       onClick={() => navigate(`/course-details/${v._id}`)}
                     >
                       {/* Course Image */}

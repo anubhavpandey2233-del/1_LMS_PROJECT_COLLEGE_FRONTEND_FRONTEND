@@ -206,14 +206,21 @@ function Footer(props) {
           <div className="container px-0">
             <div className="d-md-flex justify-content-between align-items-center py-3 text-center text-md-left">
               {/* copyright text */}
-              <div className="text-primary-hover">
-                {" "}
-                Copyrights{" "}
-                <a href="#" className="text-body">
-                  ©2026 Eduport
-                </a>
-                . All rights reserved.{" "}
-              </div>
+              <div
+  className="text-primary-hover"
+  style={{
+    display: "flex",
+    alignItems: "center",
+    whiteSpace: "nowrap",
+    gap: "3px"
+  }}
+>
+  Copyrights
+  <a href="#" className="text-body">
+    ©2026 Eduport
+  </a>
+  . All rights reserved.
+</div>
               {/* copyright links*/}
               <div className=" mt-3 mt-md-0">
                 <ul className="list-inline mb-0">
