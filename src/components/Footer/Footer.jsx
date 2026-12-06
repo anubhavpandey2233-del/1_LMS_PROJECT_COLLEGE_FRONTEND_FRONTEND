@@ -6,6 +6,7 @@ import {
   FaTwitter,
   FaLinkedinIn,
 } from "react-icons/fa";
+import { NavLink } from "react-router-dom";
 
 function Footer(props) {
   const themedata = useContext(ThemeContext);
@@ -84,10 +85,10 @@ function Footer(props) {
               <div className="col-6 col-md-4">
                 <h5 className="mb-2 mb-md-4">Company</h5>
                 <ul className="nav flex-column">
-                  <li className="nav-item">
-                    <a className="nav-link" href="#">
+                  <li  className="nav-item">
+                    <NavLink to={'/about'} className="nav-link" href="#">
                       About us
-                    </a>
+                    </NavLink>
                   </li>
                   <li className="nav-item">
                     <a className="nav-link" href="#">
@@ -104,11 +105,11 @@ function Footer(props) {
                       Library
                     </a>
                   </li>
-                  <li className="nav-item">
+                  {/* <li className="nav-item">
                     <a className="nav-link" href="#">
                       Career
                     </a>
-                  </li>
+                  </li> */}
                 </ul>
               </div>
               {/* Link block */}

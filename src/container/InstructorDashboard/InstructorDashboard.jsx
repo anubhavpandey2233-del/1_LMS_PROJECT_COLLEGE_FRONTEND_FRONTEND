@@ -591,7 +591,7 @@ function InstructorDashboard() {
                                       </td>
 
                                       <td>
-                                        <button
+                                        {/* <button
                                           type="button"
                                           className="btn btn-sm btn-success-soft btn-round me-1 mb-0"
                                           title="Edit Course"
@@ -602,7 +602,7 @@ function InstructorDashboard() {
                                           }
                                         >
                                           <i className="far fa-fw fa-edit" />
-                                        </button>
+                                        </button> */}
 
                                         <button
                                           type="button"
