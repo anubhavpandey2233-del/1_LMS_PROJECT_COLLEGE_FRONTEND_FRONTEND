@@ -11,6 +11,7 @@ import { useSelector } from "react-redux";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import { useGetcontentQuery } from "../../redux/Api/content.api";
+import { useGetAllreviewQuery } from "../../redux/Api/review.api";
 
 
 function Course() {
@@ -28,7 +29,7 @@ function Course() {
     error,
     isLoading,
   } = useGetallcourseQuery();
-const { data: contentData } = useGetcontentQuery();
+  const { data: contentData } = useGetcontentQuery();
   const allCourses = data?.data || [];
 
   const { search, setSeach, filterData } = useSerch(allCourses, [
@@ -45,6 +46,39 @@ const { data: contentData } = useGetcontentQuery();
         String(params._id)
     );
   }
+
+  const { data: reviewData } = useGetAllreviewQuery();
+
+  const allReviews = reviewData?.data || [];
+
+  console.log("Review API Response:", reviewData);
+  console.log("Review First Review:", reviewData?.data?.[0]);
+
+
+  const getCourseRating = (courseId) => {
+    const courseReviews = allReviews.filter(
+      (review) =>
+        String(review?.course_id?._id || review?.course_id) ===
+        String(courseId)
+    );
+
+    if (courseReviews.length === 0) {
+      return {
+        average: 0,
+        count: 0,
+      };
+    }
+
+    const totalRating = courseReviews.reduce(
+      (total, review) => total + Number(review.rating || 0),
+      0
+    );
+
+    return {
+      average: (totalRating / courseReviews.length).toFixed(1),
+      count: courseReviews.length,
+    };
+  };
 
   // =========================
   // Pagination
@@ -201,7 +235,7 @@ const { data: contentData } = useGetcontentQuery();
       console.error("Wishlist error:", error);
       alert(
         error?.data?.message ||
-          "Something went wrong with wishlist."
+        "Something went wrong with wishlist."
       );
     }
   };
@@ -304,28 +338,28 @@ const { data: contentData } = useGetcontentQuery();
 
                 <div className="col-xl-6">
 
-                <form
-  className="bg-body shadow rounded p-2"
-  onSubmit={(e) => e.preventDefault()}
->
-  <div className="input-group input-borderless">
-    <input
-      className="form-control me-1"
-      type="search"
-      placeholder="Find your course"
-      value={search || ""}
-      onChange={(e) => setSeach(e.target.value)}
-    />
+                  <form
+                    className="bg-body shadow rounded p-2"
+                    onSubmit={(e) => e.preventDefault()}
+                  >
+                    <div className="input-group input-borderless">
+                      <input
+                        className="form-control me-1"
+                        type="search"
+                        placeholder="Find your course"
+                        value={search || ""}
+                        onChange={(e) => setSeach(e.target.value)}
+                      />
 
-    <button
-      type="button"
-      className="btn btn-primary mb-0 rounded z-index-1"
-      onClick={() => setSeach(search.trim())}
-    >
-      <i className="fas fa-search" />
-    </button>
-  </div>
-</form>
+                      <button
+                        type="button"
+                        className="btn btn-primary mb-0 rounded z-index-1"
+                        onClick={() => setSeach(search.trim())}
+                      >
+                        <i className="fas fa-search" />
+                      </button>
+                    </div>
+                  </form>
 
                   {/* <form
                     className="bg-body shadow rounded p-2"
@@ -471,36 +505,36 @@ const { data: contentData } = useGetcontentQuery();
                             {/* Wishlist */}
 
                             {/* Wishlist */}
-<button
-  type="button"
-  className="btn btn-white shadow rounded-circle position-absolute top-0 end-0 m-3 z-index-2 d-flex align-items-center justify-content-center"
-  style={{
-    width: "38px",
-    height: "38px",
-    border: "none",
-    padding: 0,
-  }}
-  onClick={(e) => {
-    e.stopPropagation();
-    handlewhistlist(v._id);
-  }}
->
-  {existData ? (
-    <FavoriteIcon
-      className="text-danger"
-      style={{
-        fontSize: "22px",
-      }}
-    />
-  ) : (
-    <FavoriteBorderIcon
-      className="text-muted"
-      style={{
-        fontSize: "22px",
-      }}
-    />
-  )}
-</button>
+                            <button
+                              type="button"
+                              className="btn btn-white shadow rounded-circle position-absolute top-0 end-0 m-3 z-index-2 d-flex align-items-center justify-content-center"
+                              style={{
+                                width: "38px",
+                                height: "38px",
+                                border: "none",
+                                padding: 0,
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handlewhistlist(v._id);
+                              }}
+                            >
+                              {existData ? (
+                                <FavoriteIcon
+                                  className="text-danger"
+                                  style={{
+                                    fontSize: "22px",
+                                  }}
+                                />
+                              ) : (
+                                <FavoriteBorderIcon
+                                  className="text-muted"
+                                  style={{
+                                    fontSize: "22px",
+                                  }}
+                                />
+                              )}
+                            </button>
                           </div>
 
                           {/* Card Body */}
@@ -515,7 +549,14 @@ const { data: contentData } = useGetcontentQuery();
 
                               {/* Description */}
 
-                              <p className="card-text text-muted mb-3 line-clamp-2 small">
+                              <p
+                                className="card-text mb-3 line-clamp-2 small"
+                                style={{
+                                  color: "#555555",
+                                  fontWeight: 400,
+                                  lineHeight: "1.6",
+                                }}
+                              >
                                 {v.description ||
                                   v.desciption ||
                                   "Learn useful skills with this course."}
@@ -523,33 +564,60 @@ const { data: contentData } = useGetcontentQuery();
 
                               {/* Rating */}
 
-                              <div className="d-flex align-items-center mb-3">
-                                <ul className="list-inline mb-0 me-2 small">
-                                  <li className="list-inline-item me-0">
-                                    <i className="fas fa-star text-warning" />
-                                  </li>
+                              {/* Actual Course Rating */}
+                              {/* Actual Course Rating */}
 
-                                  <li className="list-inline-item me-0">
-                                    <i className="fas fa-star text-warning" />
-                                  </li>
+                              {(() => {
+                                const courseReviews = allReviews.filter(
+                                  (review) =>
+                                    String(review?.course?._id || review?.course) ===
+                                    String(v?._id)
+                                );
 
-                                  <li className="list-inline-item me-0">
-                                    <i className="fas fa-star text-warning" />
-                                  </li>
+                                const totalRating = courseReviews.reduce(
+                                  (total, review) => total + Number(review?.rating || 0),
+                                  0
+                                );
 
-                                  <li className="list-inline-item me-0">
-                                    <i className="fas fa-star text-warning" />
-                                  </li>
+                                const averageRating =
+                                  courseReviews.length > 0
+                                    ? totalRating / courseReviews.length
+                                    : 0;
 
-                                  <li className="list-inline-item me-0">
-                                    <i className="far fa-star text-warning" />
-                                  </li>
-                                </ul>
+                                return (
+                                  <div className="d-flex align-items-center mb-3">
+                                    {courseReviews.length > 0 ? (
+                                      <>
+                                        <ul className="list-inline mb-0 me-2 small">
+                                          {[1, 2, 3, 4, 5].map((star) => (
+                                            <li
+                                              key={star}
+                                              className="list-inline-item me-0"
+                                            >
+                                              <i
+                                                className={`${averageRating >= star
+                                                    ? "fas fa-star"
+                                                    : averageRating >= star - 0.5
+                                                      ? "fas fa-star-half-alt"
+                                                      : "far fa-star"
+                                                  } text-warning`}
+                                              />
+                                            </li>
+                                          ))}
+                                        </ul>
 
-                                <span className="small text-muted fw-light">
-                                  (4.0)
-                                </span>
-                              </div>
+                                        <span className="small  fw-light">
+                                          ({averageRating.toFixed(1)}) · {courseReviews.length} reviews
+                                        </span>
+                                      </>
+                                    ) : (
+                                      <span className="small  fw-light">
+                                        No ratings yet
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </div>
 
                             {/* Footer */}
@@ -558,27 +626,30 @@ const { data: contentData } = useGetcontentQuery();
                               <hr className="my-2 opacity-1" />
 
                               <div className="d-flex justify-content-between align-items-center">
-                                <div className="hstack gap-3 text-muted small">
+                                <div
+                                  className="hstack gap-3 small"
+                                  style={{
+                                    color: "#444444",
+                                    fontWeight: 500,
+                                  }}
+                                >
                                   <span>
                                     <i className="far fa-clock text-danger me-1" />
-
-                                    {v.duration ||
-                                      "12h 56m"}
+                                    {v.duration || "12h 56m"}
                                   </span>
-<span>
-  <i className="fas fa-table text-orange me-1" />
-  {contentData?.data?.filter(
-    (content) =>
-      String(content.course_id?._id || content.course_id) === String(v._id)
-  ).length || 0} lectures
-</span>
+
+                                  <span>
+                                    <i className="fas fa-table text-orange me-1" />
+                                    {contentData?.data?.filter(
+                                      (content) =>
+                                        String(content.course_id?._id || content.course_id) ===
+                                        String(v._id)
+                                    ).length || 0} lectures
+                                  </span>
                                 </div>
 
                                 <span className="h6 text-success mb-0 fw-bold">
-                                  {v.fees === 0 ||
-                                  !v.fees
-                                    ? "Free"
-                                    : `$${v.fees}`}
+                                  {v.fees === 0 || !v.fees ? "Free" : `$${v.fees}`}
                                 </span>
                               </div>
                             </div>
@@ -609,7 +680,7 @@ const { data: contentData } = useGetcontentQuery();
               ======================= */}
 
               {course.length > 0 && totalPages > 1 && (
-               <div className="row g-4 justify-content-center">
+                <div className="row g-4 justify-content-center">
                   <nav
                     className="mt-5 d-flex justify-content-center"
                     aria-label="Course pagination"
@@ -618,11 +689,10 @@ const { data: contentData } = useGetcontentQuery();
                       {/* First */}
 
                       <li
-                        className={`page-item mb-0 ${
-                          currentPage === 1
-                            ? "disabled"
-                            : ""
-                        }`}
+                        className={`page-item mb-0 ${currentPage === 1
+                          ? "disabled"
+                          : ""
+                          }`}
                       >
                         <button
                           type="button"
@@ -639,11 +709,10 @@ const { data: contentData } = useGetcontentQuery();
                       {/* Previous */}
 
                       <li
-                        className={`page-item mb-0 ${
-                          currentPage === 1
-                            ? "disabled"
-                            : ""
-                        }`}
+                        className={`page-item mb-0 ${currentPage === 1
+                          ? "disabled"
+                          : ""
+                          }`}
                       >
                         <button
                           type="button"
@@ -679,11 +748,10 @@ const { data: contentData } = useGetcontentQuery();
                           return (
                             <li
                               key={page}
-                              className={`page-item mb-0 ${
-                                currentPage === page
-                                  ? "active"
-                                  : ""
-                              }`}
+                              className={`page-item mb-0 ${currentPage === page
+                                ? "active"
+                                : ""
+                                }`}
                             >
                               <button
                                 type="button"
@@ -704,11 +772,10 @@ const { data: contentData } = useGetcontentQuery();
                       {/* Next */}
 
                       <li
-                        className={`page-item mb-0 ${
-                          currentPage === totalPages
-                            ? "disabled"
-                            : ""
-                        }`}
+                        className={`page-item mb-0 ${currentPage === totalPages
+                          ? "disabled"
+                          : ""
+                          }`}
                       >
                         <button
                           type="button"
@@ -730,11 +797,10 @@ const { data: contentData } = useGetcontentQuery();
                       {/* Last */}
 
                       <li
-                        className={`page-item mb-0 ${
-                          currentPage === totalPages
-                            ? "disabled"
-                            : ""
-                        }`}
+                        className={`page-item mb-0 ${currentPage === totalPages
+                          ? "disabled"
+                          : ""
+                          }`}
                       >
                         <button
                           type="button"
@@ -762,7 +828,7 @@ const { data: contentData } = useGetcontentQuery();
                     {startIndex + 1} to{" "}
                     {Math.min(
                       startIndex +
-                        coursesPerPage,
+                      coursesPerPage,
                       course.length
                     )}{" "}
                     of {course.length} courses

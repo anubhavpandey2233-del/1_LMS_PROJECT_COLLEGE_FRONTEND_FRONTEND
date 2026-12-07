@@ -179,41 +179,45 @@ function Contact(props) {
                   alt="Contact us"
                 />
 
-                <div className="d-sm-flex align-items-center justify-content-center mt-2 mt-sm-4">
-                  <h5 className="mb-0">Follow us on:</h5>
-                  <ul className="list-inline mb-0 ms-sm-2">
-                    <li className="list-inline-item">
-                      <a className="fs-5 me-1 text-facebook" href="#">
-                        <i className="fab fa-fw fa-facebook-square" />
-                      </a>
-                    </li>
-                    <li className="list-inline-item">
-                      <a className="fs-5 me-1 text-instagram" href="#">
-                        <i className="fab fa-fw fa-instagram" />
-                      </a>
-                    </li>
-                    <li className="list-inline-item">
-                      <a className="fs-5 me-1 text-twitter" href="#">
-                        <i className="fab fa-fw fa-twitter" />
-                      </a>
-                    </li>
-                    <li className="list-inline-item">
-                      <a className="fs-5 me-1 text-linkedin" href="#">
-                        <i className="fab fa-fw fa-linkedin-in" />
-                      </a>
-                    </li>
-                    <li className="list-inline-item">
-                      <a className="fs-5 me-1 text-dribbble" href="#">
-                        <i className="fas fa-fw fa-basketball-ball" />
-                      </a>
-                    </li>
-                    <li className="list-inline-item">
-                      <a className="fs-5 me-1 text-pinterest" href="#">
-                        <i className="fab fa-fw fa-pinterest" />
-                      </a>
-                    </li>
-                  </ul>
-                </div>
+              
+<div className="d-sm-flex align-items-center justify-content-center mt-2 mt-sm-4">
+  <h5 className="mb-0">Follow us on:</h5>
+
+  <div className="d-flex align-items-center gap-3 ms-sm-3 mt-2 mt-sm-0">
+    <a href="#" aria-label="Facebook" style={{ color: "#1877F2", fontSize: "24px" }}>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.6V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.2v3h2.8v8h3.5z"/>
+      </svg>
+    </a>
+
+    <a href="#" aria-label="Instagram" style={{ color: "#E4405F", fontSize: "24px" }}>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </a>
+
+    <a href="#" aria-label="Twitter" style={{ color: "#111111", fontSize: "24px" }}>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.7L18.9 2zm-1.1 18h1.7L7.2 3.9H5.4L17.8 20z"/>
+      </svg>
+    </a>
+
+    <a href="#" aria-label="LinkedIn" style={{ color: "#0A66C2", fontSize: "24px" }}>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M5.2 3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM3.3 9h3.8v12H3.3zm6.1 0H13v1.6h.1c.5-.9 1.7-1.9 3.5-1.9 3.8 0 4.5 2.5 4.5 5.6V21h-3.8v-5.9c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H9.4z"/>
+      </svg>
+    </a>
+
+    <a href="#" aria-label="YouTube" style={{ color: "#FF0000", fontSize: "24px" }}>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6z"/>
+      </svg>
+    </a>
+  </div>
+</div>
+
               </div>
 
               <div className="col-md-6">
@@ -297,23 +301,26 @@ function Contact(props) {
           </div>
         </section>
 
+
         <section className="pt-0">
           <div className="container">
             <div className="row">
               <div className="col-12">
                 <iframe
                   className="w-100 h-400px grayscale rounded"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.9663095343008!2d-74.00425878428698!3d40.74076684379132!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c259bf5c1654f3%3A0xc80f9cfce5383d5d!5e0!3m2!1sen!2sin!4v1586000412513!5m2!1sen!2sin"
+                  src="https://maps.google.com/maps?q=Surat%2C%20Gujarat%2C%20India&t=&z=13&ie=UTF8&iwloc=&output=embed"
                   height={500}
                   style={{ border: 0 }}
-                  aria-hidden="false"
-                  tabIndex={0}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
                   title="Office location map"
                 />
               </div>
             </div>
           </div>
         </section>
+
       </main>
     </div>
   );

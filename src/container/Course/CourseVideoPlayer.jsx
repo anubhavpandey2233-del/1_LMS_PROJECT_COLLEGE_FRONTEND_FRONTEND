@@ -550,8 +550,7 @@ function CourseVideoPlayer() {
 
               {!enrollmentId && (
                 <div className="alert alert-warning py-2">
-                  Is user ke liye course enrollment nahi mila. Progress save
-                  karne ke liye enrollment zaroori hai.
+                  No course enrollment found for this user. Enrollment is required to save progress
                 </div>
               )}
 

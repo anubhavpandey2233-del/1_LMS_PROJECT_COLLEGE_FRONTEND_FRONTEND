@@ -90,16 +90,16 @@ function Footer(props) {
                       About us
                     </NavLink>
                   </li>
-                  <li className="nav-item">
+                  <NavLink to={'/contact'}  className="nav-item">
                     <a className="nav-link" href="#">
                       Contact us
                     </a>
-                  </li>
-                  <li className="nav-item">
+                  </NavLink>
+                  <NavLink to={'/blog'} className="nav-item">
                     <a className="nav-link" href="#">
                       News and Blogs
                     </a>
-                  </li>
+                  </NavLink>
                   <li className="nav-item">
                     <a className="nav-link" href="#">
                       Library
