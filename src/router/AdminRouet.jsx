@@ -14,6 +14,7 @@ import PrivteRouet from "./PrivteRouet";
 import Coupan from "../Admin/Container/Coupan/Coupan";
 import Blog from "../Admin/Container/Blog/Blog";
 import Tag from "../Admin/Container/Tag/Tag";
+import ContactQueries from "../container/InstructorDashboard/ContactQueries";
 
 // RoleProtectedRoute restricts route access based on user role (Admin vs Instructor)
 function RoleProtectedRoute({ allowedRoles, children }) {
@@ -115,6 +116,8 @@ function AdminRouet(props) {
                 <Coupan />
               </RoleProtectedRoute>
             } />
+
+            <Route path="/contact-queries" element={<ContactQueries />} />
             <Route path="/blog" element={
               <RoleProtectedRoute allowedRoles={["admin", "Instructor"]}>
                 <Blog />

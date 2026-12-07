@@ -525,19 +525,19 @@ function InstructorDashboard() {
                                     course.name ||
                                     'Untitled Course';
 
-                                  const selling = Number(
-                                    course.totalSelling ??
-                                    course.totalEnrollments ??
-                                    course.enrollments ??
-                                    0
-                                  );
+                                 const selling = Number(
+  course.totalSelling ??
+  course.students ??
+  course.totalEnrollments ??
+  course.enrollments ??
+  0
+);
 
-                                  const amount = Number(
-                                    course.totalAmount ??
-                                    course.fees ??
-                                    course.totalRevenue ??
-                                    0
-                                  );
+const amount = Number(
+  course.totalAmount ??
+  course.totalRevenue ??
+  0
+);
 
                                   return (
                                     <tr

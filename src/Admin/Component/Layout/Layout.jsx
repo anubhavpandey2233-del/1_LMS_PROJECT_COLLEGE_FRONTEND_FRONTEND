@@ -6,7 +6,7 @@ import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import List from "@mui/material/List";
-import CssBaseline from "@mui/material/CssBaseline";
+// import CssBaseline from "@mui/material/CssBaseline";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
@@ -162,10 +162,9 @@ console.log("Current User:", currentUser);
 console.log("User Role:", userRole);
 
 
-  return (
-    <Box sx={{ display: "flex" }}>
-      <CssBaseline />
-      <AppBar position="fixed" open={open}>
+ return (
+  <Box sx={{ display: "flex" }}>
+    <AppBar position="fixed" open={open}>
         <Toolbar>
           <IconButton
             color="inherit"
