@@ -383,14 +383,14 @@ const handelcoupan = () => {
                   </div>
 
                   {/* Update button */}
-                  <div className="col-md-6 text-md-end">
+                  {/* <div className="col-md-6 text-md-end">
                     <button
                       className="btn btn-primary mb-0"
                       type="button"
                     >
                       Update cart
                     </button>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>

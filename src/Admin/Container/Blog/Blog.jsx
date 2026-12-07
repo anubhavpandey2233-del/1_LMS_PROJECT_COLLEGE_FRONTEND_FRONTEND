@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -13,7 +14,6 @@ import { Form, Formik } from "formik";
 import { DataGrid } from "@mui/x-data-grid";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { NavLink } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { CheackAuth } from "../../../redux/slice/auth.slice";
 import {
@@ -27,7 +27,7 @@ import FileUpload from "../../Component/FileUpload/FileUpload";
 import TextEditor from "../../Component/RichTextEditor/TextEditor";
 import { useGettagQuery } from "../../../redux/Api/tag.api";
 
-function Blog(props) {
+function Blog() {
   const [open, setOpen] = useState(false);
   const [updatedata, setUpdateData] = useState({});
 
@@ -38,25 +38,16 @@ function Blog(props) {
   };
 
   const { data: blog } = useGetBlogQuery();
-  console.log(blog);
-
-  let blogData = blog?.data;
-
-  const [addData] = useAddBlogMutation();
-
-  const [updateData] = useUpdateBlogMutation();
-
-  const [deleteData] = useDeleteBlogMutation();
-
   const { data: tag } = useGettagQuery();
 
-  const DropData = [{ value: "", label: "--Select Tag--" }];
+  const blogData = blog?.data || [];
+  const tagData = tag?.data || [];
 
-  tag?.data?.filter((v) => {
-    DropData.push({ value: v._id, label: v.tag });
-  });
+  const [addData] = useAddBlogMutation();
+  const [updateData] = useUpdateBlogMutation();
+  const [deleteData] = useDeleteBlogMutation();
 
-  console.log(DropData);
+  const auth = useSelector((state) => state.auth);
 
   useEffect(() => {
     display();
@@ -66,55 +57,119 @@ function Blog(props) {
     setOpen(true);
   };
 
-  const auth = useSelector((state) => state.auth);
-  console.log("checklogin", auth?.user?.data);
-
   const handleClose = () => {
     setOpen(false);
+    setUpdateData({});
   };
 
   const handledelete = async (id) => {
-    deleteData(id);
+    await deleteData(id);
   };
 
   const handleedit = (val) => {
-    handleClickOpen();
     setUpdateData(val);
+    setOpen(true);
   };
 
   const paginationModel = { page: 0, pageSize: 5 };
 
-  const columns = [
-    { field: "tag", headerName: "tag", width: 130 },
+  // Get Tag Name
+  const getTagName = (tagValue) => {
+    if (!tagValue) return "Unknown";
 
-    { field: "title", headerName: "Title", width: 130 },
-    { field: "description", headerName: "description", width: 200 },
-    { field: "content", headerName: "content", width: 200 },
-    { field: "instructor", headerName: "Instructor", width: 130 },
+    if (typeof tagValue === "object") {
+      return tagValue.tag || tagValue.name || "Unknown";
+    }
+
+    const foundTag = tagData.find(
+      (item) => String(item._id) === String(tagValue)
+    );
+
+    return foundTag?.tag || "Unknown";
+  };
+
+  // Get Instructor Name
+  const getInstructorName = (instructor) => {
+    if (!instructor) return "Unknown";
+
+    if (typeof instructor === "object") {
+      return (
+        instructor.name ||
+        instructor.username ||
+        instructor.fullName ||
+        instructor.email ||
+        "Unknown"
+      );
+    }
+
+    return "Unknown";
+  };
+
+  const columns = [
+    {
+      field: "tag",
+      headerName: "Tag",
+      width: 130,
+      renderCell: (params) => getTagName(params.row.tag),
+    },
+    {
+      field: "title",
+      headerName: "Title",
+      width: 180,
+    },
+    {
+      field: "description",
+      headerName: "Description",
+      width: 200,
+    },
+    {
+      field: "content",
+      headerName: "Content",
+      width: 200,
+      renderCell: (params) => {
+        const content = params.row.content || "";
+        const plainText = content.replace(/<[^>]*>/g, "");
+        return plainText;
+      },
+    },
+    {
+      field: "instructor",
+      headerName: "Instructor",
+      width: 150,
+      renderCell: (params) =>
+        getInstructorName(params.row.instructor),
+    },
     {
       field: "content_file",
       headerName: "File",
       width: 150,
-      renderCell: (params) => {
-        return (
-          <>
-            {params?.row?.content_file?.map((v) => (
-              <img src={v.url} alt="" width={"80px"} height={"50px"} />
-            ))}
-          </>
-        );
-      },
+      renderCell: (params) => (
+        <Stack direction="row" spacing={1}>
+          {params?.row?.content_file?.map((v, index) => (
+            <img
+              key={v._id || v.url || index}
+              src={v.url}
+              alt="Blog"
+              width="80px"
+              height="50px"
+              style={{ objectFit: "cover" }}
+            />
+          ))}
+        </Stack>
+      ),
     },
     {
       field: "action",
       headerName: "Action",
       width: 150,
-      renderCell: (parem) => (
+      sortable: false,
+      renderCell: (params) => (
         <Stack direction="row" spacing={1}>
-          <IconButton onClick={() => handledelete(parem.row._id)}>
+          <IconButton onClick={() => handledelete(params.row._id)}>
             <DeleteIcon style={{ color: "red" }} />
           </IconButton>
-          <IconButton onClick={() => handleedit(parem.row)}>
+
+          <IconButton onClick={() => handleedit(params.row)}>
             <EditIcon style={{ color: "orange" }} />
           </IconButton>
         </Stack>
@@ -122,24 +177,25 @@ function Blog(props) {
     },
   ];
 
-  let BlogSchema = object({
-    title: string().required("name field is required"),
+  const BlogSchema = object({
+    title: string().required("Title field is required"),
   });
 
   const handlesubmit = async (val) => {
-    console.log("submit", val);
-    console.log("updatedata:", updatedata);
+    const formData = new FormData();
 
-    let formData = new FormData();
-    formData.append("tag", val.tag);
+    formData.append(
+      "tag",
+      typeof val.tag === "object" ? val.tag?._id : val.tag
+    );
     formData.append("title", val.title);
     formData.append("description", val.description);
     formData.append("content", val.content);
 
-    val.content_file.forEach((v) => {
+    (val.content_file || []).forEach((v) => {
       if (v instanceof File) {
         formData.append("content_file", v);
-      } else {
+      } else if (v?.url) {
         formData.append("content_file", v.url);
       }
     });
@@ -148,95 +204,118 @@ function Blog(props) {
 
     if (Object.keys(updatedata).length > 0) {
       formData.append("_id", updatedata._id);
-
-      updateData(formData);
-      setUpdateData({});
+      await updateData(formData);
     } else {
-      addData(formData);
+      await addData(formData);
     }
+
+    setUpdateData({});
+    setOpen(false);
   };
+
+  const DropData = [
+    { value: "", label: "--Select Tag--" },
+    ...tagData.map((v) => ({
+      value: v._id,
+      label: v.tag,
+    })),
+  ];
 
   return (
     <>
       <h1>Blog</h1>
-      <React.Fragment>
-        <Button variant="outlined" onClick={handleClickOpen}>
-          Add Blog
-        </Button>
-        <Dialog open={open} onClose={handleClose}>
-          <DialogTitle>Add Blog</DialogTitle>
-          <DialogContent>
-            <Formik
-              initialValues={
-                Object.keys(updatedata).length > 0
-                  ? updatedata
-                  : {
-                      tag: "",
-                      title: "",
-                      description: "",
-                      date: "",
-                      instructor: null,
-                      content: "",
-                      content_file: [],
-                    }
-              }
-              enableReinitialize
-              validationSchema={BlogSchema}
-              onSubmit={(values, { resetForm }) => {
-                console.log(values);
-                handlesubmit(values);
 
-                resetForm();
-                handleClose();
-              }}
-            >
-              <Form id="subscription-form">
-                <TextForm
-                  name="tag"
-                  id="tag"
-                  select
-                  label="Select Tag"
-                  style={{ margin: "0", padding: "0" }}
-                  slotProps={{
-                    select: {
-                      native: true,
-                    },
-                  }}
-                  data={DropData}
-                />
-                <TextForm name="title" id="title" label="Title" />
-                <TextForm
-                  name="description"
-                  id="description"
-                  label="Description"
-                  multiline
-                  rows={5}
-                />
-                <TextEditor name="content" id="content" label="content" />
+      <Button variant="outlined" onClick={handleClickOpen}>
+        Add Blog
+      </Button>
 
-                <FileUpload name="content_file" />
-              </Form>
-            </Formik>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose}>Cancel</Button>
-            <Button type="submit" form="subscription-form">
-              Submit
-            </Button>
-          </DialogActions>
-        </Dialog>
-        <br />
-        <br />
-        <DataGrid
-          rows={blogData}
-          columns={columns}
-          initialState={{ pagination: { paginationModel } }}
-          pageSizeOptions={[5, 10]}
-          checkboxSelection
-          sx={{ border: 0 }}
-          getRowId={(row) => (row ? row._id : "")}
-        />
-      </React.Fragment>
+      <Dialog open={open} onClose={handleClose}>
+        <DialogTitle>
+          {Object.keys(updatedata).length > 0 ? "Edit Blog" : "Add Blog"}
+        </DialogTitle>
+
+        <DialogContent>
+          <Formik
+            initialValues={
+              Object.keys(updatedata).length > 0
+                ? {
+                    ...updatedata,
+                    tag:
+                      typeof updatedata.tag === "object"
+                        ? updatedata.tag?._id || ""
+                        : updatedata.tag || "",
+                  }
+                : {
+                    tag: "",
+                    title: "",
+                    description: "",
+                    date: "",
+                    instructor: null,
+                    content: "",
+                    content_file: [],
+                  }
+            }
+            enableReinitialize
+            validationSchema={BlogSchema}
+            onSubmit={(values, { resetForm }) => {
+              handlesubmit(values);
+              resetForm();
+            }}
+          >
+            <Form id="subscription-form">
+              <TextForm
+                name="tag"
+                id="tag"
+                select
+                label="Select Tag"
+                style={{ margin: "0", padding: "0" }}
+                slotProps={{
+                  select: {
+                    native: true,
+                  },
+                }}
+                data={DropData}
+              />
+
+              <TextForm name="title" id="title" label="Title" />
+
+              <TextForm
+                name="description"
+                id="description"
+                label="Description"
+                multiline
+                rows={5}
+              />
+
+              <TextEditor name="content" id="content" label="content" />
+
+              <FileUpload name="content_file" />
+            </Form>
+          </Formik>
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={handleClose}>Cancel</Button>
+          <Button type="submit" form="subscription-form">
+            Submit
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <br />
+      <br />
+
+      <DataGrid
+        rows={blogData}
+        columns={columns}
+        initialState={{
+          pagination: { paginationModel },
+        }}
+        pageSizeOptions={[5, 10]}
+        checkboxSelection
+        sx={{ border: 0 }}
+        getRowId={(row) => row._id}
+      />
     </>
   );
 }
